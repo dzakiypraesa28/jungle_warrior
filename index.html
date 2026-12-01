@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10231b">
+  <meta name="description" content="Jungle Warrior — a jungle survival arcade adventure.">
+  <title>Jungle Warrior — Forest Survival Adventure</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <a class="wordmark" href="#" aria-label="Jungle Warrior home">
+        <span class="wordmark-mark" aria-hidden="true">JW</span>
+        <span>FIELD JOURNAL <b>·</b> 09</span>
+      </a>
+      <p class="edition">THE CANOPY RUN <span>—</span> SURVIVAL SERIES</p>
+    </header>
+
+    <section class="game-frame" aria-label="Jungle Warrior game">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Jungle Warrior game canvas"></canvas>
+      <div class="canvas-shade" aria-hidden="true"></div>
+      <div class="frame-grain" aria-hidden="true"></div>
+
+      <div class="hud" id="hud" hidden>
+        <div class="hud-left">
+          <div class="hud-level"><span class="eyebrow">TRAIL</span><strong id="hudLevel">01</strong><span class="hud-divider"></span><span id="hudLevelName">THE GREEN VEIL</span></div>
+          <div class="hud-score"><span>RUN SCORE</span><strong id="hudScore">000000</strong></div>
+        </div>
+        <div class="hud-progress" aria-label="Level progress">
+          <div class="progress-label"><span>OBSTACLES CLEARED</span><strong id="hudProgressText">0 / 5</strong></div>
+          <div class="progress-track"><span id="hudProgressBar"></span></div>
+        </div>
+        <div class="hud-right">
+          <div class="lives" aria-label="Lives remaining"><span class="eyebrow">LIVES</span><div id="hudLives" class="life-row"></div></div>
+          <button class="pause-button" id="pauseButton" type="button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
+        </div>
+      </div>
+
+      <div class="asset-warning" id="assetWarning" role="alert" hidden>
+        <strong>FIELD KIT ERROR</strong>
+        <span id="assetWarningText"></span>
+      </div>
+
+      <aside class="audio-panel" id="audioPanel" aria-label="Audio settings">
+        <button class="audio-speaker" id="audioSpeaker" type="button" aria-label="Mute all audio" aria-pressed="false" title="Mute all audio">
+          <span id="audioSpeakerIcon" aria-hidden="true">🔊</span>
+        </button>
+        <button class="audio-collapse" id="audioCollapse" type="button" aria-expanded="true" aria-controls="audioControls" aria-label="Collapse audio settings">−</button>
+        <div class="audio-controls" id="audioControls">
+          <span class="audio-heading">AUDIO</span>
+          <button class="audio-toggle" id="musicToggle" type="button" aria-pressed="true"><span>MUSIC</span><b>ON</b></button>
+          <button class="audio-toggle" id="sfxToggle" type="button" aria-pressed="true"><span>SOUND FX</span><b>ON</b></button>
+          <label class="volume-row" for="masterVolume"><span>VOL</span><input id="masterVolume" type="range" min="0" max="100" value="45" aria-label="Master volume"></label>
+        </div>
+      </aside>
+
+      <section class="screen menu-screen" id="menuScreen" aria-labelledby="gameTitle">
+        <div class="menu-copy">
+          <div class="kicker"><span class="kicker-line"></span> A FIELD SURVIVAL CHRONICLE</div>
+          <h1 id="gameTitle">JUNGLE<br><span>WARRIOR</span></h1>
+          <p class="subtitle">FOREST SURVIVAL ADVENTURE</p>
+          <p class="menu-intro">Nine trails. Three chances.<br>One way out of the green.</p>
+          <div class="menu-actions">
+            <button class="button button-primary" data-action="play" type="button"><span>PLAY GAME</span><b aria-hidden="true">↗</b></button>
+            <button class="button button-quiet" data-action="how" type="button">HOW TO PLAY <span aria-hidden="true">→</span></button>
+          </div>
+          <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♪</span><span id="soundLabel">SOUND OFF</span></button>
+        </div>
+        <div class="menu-art" aria-hidden="true">
+          <span class="art-caption">EXPEDITION<br>NO. 09</span>
+          <img id="menuCharacter" alt="">
+          <div class="art-ground"></div>
+          <span class="art-stamp">SURVIVE<br>THE WILD</span>
+        </div>
+        <div class="menu-footer"><span>EST. DEEP IN THE CANOPY</span><span>© WILD FRONTIER FIELD UNIT</span></div>
+      </section>
+
+      <section class="screen info-screen" id="howScreen" aria-labelledby="howTitle" hidden>
+        <div class="panel-topline"><span>FIELD MANUAL / 01</span><span>BEFORE YOU ENTER</span></div>
+        <div class="info-layout">
+          <div>
+            <p class="kicker">READ THE TRAIL</p>
+            <h2 id="howTitle">Keep moving.<br><em>Stay alive.</em></h2>
+            <p class="info-lede">Clear every marked hazard to reach the next stretch of jungle. The trail gets faster the deeper you go.</p>
+          </div>
+          <div class="controls-list">
+            <div class="control-row"><kbd>↑</kbd><kbd>W</kbd><span>JUMP over roots, rocks, and fallen timber</span></div>
+            <div class="control-row"><kbd>←</kbd><kbd>→</kbd><span>SHIFT your footing along the trail</span></div>
+            <div class="control-row"><kbd>SPACE</kbd><span>JUMP · tap the right-hand touch control</span></div>
+            <div class="control-row"><kbd>P</kbd><span>PAUSE the expedition at any time</span></div>
+          </div>
+        </div>
+        <div class="manual-note"><span class="note-mark">!</span><p>Some hazards travel low; others hang above the path. Time your jump and keep a little room to react. A hit grants a brief window of protection.</p></div>
+        <div class="screen-actions"><button class="button button-primary" data-action="play" type="button"><span>ENTER THE JUNGLE</span><b aria-hidden="true">↗</b></button><button class="button button-quiet" data-action="menu" type="button">BACK TO TITLE <span aria-hidden="true">←</span></button></div>
+      </section>
+
+      <section class="screen modal-screen" id="pauseScreen" aria-labelledby="pauseTitle" hidden>
+        <div class="modal-card">
+          <p class="kicker">TRAIL ON HOLD</p>
+          <h2 id="pauseTitle">Take a breath.</h2>
+          <p>Your expedition is paused. The jungle can wait.</p>
+          <div class="modal-actions"><button class="button button-primary" data-action="resume" type="button"><span>RESUME RUN</span><b aria-hidden="true">↗</b></button><button class="button button-quiet" data-action="menu" type="button">MAIN MENU <span aria-hidden="true">↗</span></button></div>
+          <span class="modal-score">RUN SCORE <b id="pauseScore">000000</b></span>
+        </div>
+      </section>
+
+      <section class="screen modal-screen" id="levelScreen" aria-labelledby="levelTitle" hidden>
+        <div class="modal-card result-card">
+          <p class="kicker">TRAIL CLEARED <span id="completeLevel">01</span> / 09</p>
+          <h2 id="levelTitle">You made it through.</h2>
+          <p class="result-caption" id="completeName">THE GREEN VEIL</p>
+          <div class="result-stats">
+            <div><span>TRAIL SCORE</span><b id="levelScore">000000</b></div>
+            <div><span>FIELD BONUS</span><b id="levelBonus">+500</b></div>
+            <div><span>LIVES LEFT</span><b id="levelLives">♥ ♥ ♥</b></div>
+          </div>
+          <div class="modal-actions"><button class="button button-primary" data-action="next" type="button"><span>NEXT TRAIL</span><b aria-hidden="true">↗</b></button><button class="button button-quiet" data-action="menu" type="button">MAIN MENU <span aria-hidden="true">↗</span></button></div>
+        </div>
+      </section>
+
+      <section class="screen modal-screen" id="overScreen" aria-labelledby="overTitle" hidden>
+        <div class="modal-card result-card">
+          <p class="kicker">EXPEDITION ENDED</p>
+          <h2 id="overTitle">The jungle wins.</h2>
+          <p class="result-caption">YOU WENT DEEPER THAN MOST.</p>
+          <div class="result-stats">
+            <div><span>LAST TRAIL</span><b id="overLevel">01</b></div>
+            <div><span>FINAL SCORE</span><b id="overScore">000000</b></div>
+            <div><span>BEST SCORE</span><b id="highScore">000000</b></div>
+            <div><span>HAZARDS CLEARED</span><b id="overCleared">0</b></div>
+          </div>
+          <div class="modal-actions"><button class="button button-primary" data-action="play" type="button"><span>TRY AGAIN</span><b aria-hidden="true">↗</b></button><button class="button button-quiet" data-action="menu" type="button">MAIN MENU <span aria-hidden="true">↗</span></button></div>
+        </div>
+      </section>
+
+      <section class="screen modal-screen" id="victoryScreen" aria-labelledby="victoryTitle" hidden>
+        <div class="modal-card result-card victory-card">
+          <p class="kicker">ALL NINE TRAILS SURVIVED</p>
+          <h2 id="victoryTitle">You are the<br><em>Jungle Warrior.</em></h2>
+          <p class="result-caption">THE CANOPY WILL REMEMBER.</p>
+          <div class="victory-score"><span>EXPEDITION SCORE</span><b id="victoryScore">000000</b></div>
+          <div class="modal-actions"><button class="button button-primary" data-action="play" type="button"><span>PLAY AGAIN</span><b aria-hidden="true">↗</b></button><button class="button button-quiet" data-action="menu" type="button">MAIN MENU <span aria-hidden="true">↗</span></button></div>
+        </div>
+      </section>
+
+      <div class="touch-controls" id="touchControls" hidden aria-label="Touch controls">
+        <div class="touch-move">
+          <button type="button" data-hold="left" aria-label="Move left">←</button>
+          <button type="button" data-hold="right" aria-label="Move right">→</button>
+        </div>
+        <button class="touch-jump" type="button" data-hold="jump" aria-label="Jump">JUMP <span aria-hidden="true">↑</span></button>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>AN ARCADE SURVIVAL GAME</span>
+      <span class="footer-center">KEEP YOUR EYES ON THE TRAIL</span>
+      <span>LOCAL HIGH SCORE SAVED ON THIS DEVICE</span>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
