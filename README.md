@@ -58,3 +58,11 @@ Each trail uses a measured source-image row at the upper edge of its brown dirt 
 ## Package
 
 `jungle-warrior-update.zip` contains the updated HTML, CSS, JavaScript, README, and local `assets` folder. Extract the archive and open `index.html`, or run a local static server as described above.
+
+## GitHub Pages
+
+This dependency-free HTML/CSS/Canvas game is deployed from the `main` branch by `.github/workflows/deploy.yml`. The workflow assembles the site files and local assets, then publishes them through GitHub Pages. In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source if it is not already selected.
+
+Live site: <https://dzakiypraesa28.github.io/jungle_warrior/>
+
+To publish changes, push them to `main`; the deployment workflow runs automatically. You can also start it manually from the repository's **Actions** tab.
