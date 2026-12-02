@@ -121,9 +121,12 @@ h2 em { color: #d0a252; font-style: normal; }
 .hud-score, .lives { display: flex; flex-direction: column; gap: 2px; }
 .hud-score > span, .progress-label, .lives .eyebrow { color: #c8c8b3; font-size: 7px; font-weight: 700; letter-spacing: .15em; }
 .hud-score strong { font-family: "Barlow Condensed", Impact, sans-serif; font-size: 17px; letter-spacing: .08em; }
+.hud-coins, .hud-enemies { display:flex; flex-direction:column; gap:2px; min-width:38px; }
+.hud-coins > span, .hud-enemies > span { color:#c8c8b3; font-size:7px; font-weight:700; letter-spacing:.15em; }
+.hud-coins strong, .hud-enemies strong { color:#efd38f; font-family:"Barlow Condensed",Impact,sans-serif; font-size:17px; letter-spacing:.08em; }
 .hud-progress { width: clamp(95px, 20%, 210px); margin: 1px auto 0; }
 .progress-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 6px; }
-.progress-label strong { color: #f0d79c; font-size: 7px; }
+.progress-label strong { color: #f0d79c; font-size: 7px; white-space: nowrap; }
 .progress-track { height: 3px; overflow: hidden; background: rgba(237,226,195,.28); }
 .progress-track span { display: block; width: 0%; height: 100%; background: #d8aa59; transition: width .2s ease; }
 .life-row { display: flex; gap: 4px; color: #d78256; font-size: 15px; line-height: 1; }
@@ -137,6 +140,8 @@ h2 em { color: #d0a252; font-style: normal; }
 .touch-controls button { display: grid; min-width: 48px; height: 48px; place-items: center; color: #f0e4c4; background: rgba(8,23,15,.62); border: 1px solid rgba(233,205,147,.58); border-radius: 50%; touch-action: none; user-select: none; pointer-events: auto; font-size: 20px; -webkit-tap-highlight-color: transparent; }
 .touch-controls button:active { background: rgba(206,153,67,.68); }
 .touch-controls .touch-jump { width: 67px; height: 67px; border-radius: 50%; color: #1a2519; background: rgba(215,170,88,.87); font-size: 8px; font-weight: 800; letter-spacing: .06em; }
+.touch-actions { display:flex; align-items:flex-end; gap:7px; }
+.touch-controls .touch-shoot { width:55px; height:55px; color:#eaddbd; background:rgba(137,58,39,.78); font-size:8px; font-weight:800; letter-spacing:.06em; }
 .touch-jump span { margin-top: -8px; font-size: 15px; }
 .page-footer { min-height: 44px; margin-top: 8px; }
 .page-footer span { font-size: 7px; letter-spacing: .17em; }
@@ -185,15 +190,18 @@ h2 em { color: #d0a252; font-style: normal; }
   .art-caption { top: 11%; right: -3%; font-size: 6px; }
   .art-stamp { right: -4%; bottom: 10%; font-size: 6px; }
   .menu-footer { right: 20px; bottom: 12px; left: 20px; font-size: 5px; letter-spacing: .12em; }
-  .hud { padding: 10px 10px 15px; gap: 7px; }
-  .hud-left, .hud-right { gap: 8px; }
-  .eyebrow { font-size: 6px; }
+  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 10px 10px 15px; gap: 6px 8px; }
+  .hud-left { grid-column: 1; display: flex; flex-wrap: wrap; gap: 5px 10px; }
+  .hud-right { grid-column: 2; grid-row: 1; gap: 8px; }
+  .eyebrow { font-size: 7px; }
   .hud-level { gap: 5px; }
   .hud-level strong { font-size: 20px; }
-  .hud-level > span:last-child { max-width: 62px; font-size: 5px; letter-spacing: .08em; }
-  .hud-score > span, .progress-label { font-size: 5px; }
-  .hud-score strong { font-size: 14px; }
-  .hud-progress { width: 17%; }
+  .hud-level > span:last-child { max-width: 62px; font-size: 6px; letter-spacing: .08em; }
+  .hud-score > span, .progress-label { font-size: 6px; }
+  .hud-score strong { font-size: 15px; }
+  .hud-coins > span, .hud-enemies > span { font-size: 6px; }
+  .hud-coins strong, .hud-enemies strong { font-size: 15px; }
+  .hud-progress { grid-column: 1 / -1; width: min(100%, 300px); margin: 0; }
   .progress-label { font-size: 0; }
   .progress-label strong { font-size: 6px; }
   .life-row { font-size: 12px; }
@@ -223,6 +231,7 @@ h2 em { color: #d0a252; font-style: normal; }
   .touch-controls { right: 9px; bottom: 8px; left: 9px; }
   .touch-controls button { width: 41px; min-width: 41px; height: 41px; }
   .touch-controls .touch-jump { width: 55px; height: 55px; }
+  .touch-controls .touch-shoot { width: 45px; height: 45px; }
   .page-footer { min-height: 30px; }
   .page-footer span { font-size: 5px; letter-spacing: .1em; }
   .footer-center { display: none; }

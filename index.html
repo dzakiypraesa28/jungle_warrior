@@ -27,9 +27,11 @@
         <div class="hud-left">
           <div class="hud-level"><span class="eyebrow">TRAIL</span><strong id="hudLevel">01</strong><span class="hud-divider"></span><span id="hudLevelName">THE GREEN VEIL</span></div>
           <div class="hud-score"><span>RUN SCORE</span><strong id="hudScore">000000</strong></div>
+          <div class="hud-coins"><span>COINS</span><strong id="hudCoins">0</strong></div>
+          <div class="hud-enemies"><span>ENEMIES</span><strong id="hudEnemies">0</strong></div>
         </div>
         <div class="hud-progress" aria-label="Level progress">
-          <div class="progress-label"><span>OBSTACLES CLEARED</span><strong id="hudProgressText">0 / 5</strong></div>
+          <div class="progress-label"><span id="hudMissionLabel">LEVEL MISSIONS</span><strong id="hudProgressText">O0/5 · E0/3 · C0/5</strong></div>
           <div class="progress-track"><span id="hudProgressBar"></span></div>
         </div>
         <div class="hud-right">
@@ -88,7 +90,8 @@
           <div class="controls-list">
             <div class="control-row"><kbd>↑</kbd><kbd>W</kbd><span>JUMP over roots, rocks, and fallen timber</span></div>
             <div class="control-row"><kbd>←</kbd><kbd>→</kbd><span>SHIFT your footing along the trail</span></div>
-            <div class="control-row"><kbd>SPACE</kbd><span>JUMP · tap the right-hand touch control</span></div>
+            <div class="control-row"><kbd>F</kbd><span>SHOOT at enemies and the boss</span></div>
+            <div class="control-row"><kbd>SPACE</kbd><span>JUMP · never shoot</span></div>
             <div class="control-row"><kbd>P</kbd><span>PAUSE the expedition at any time</span></div>
           </div>
         </div>
@@ -150,7 +153,10 @@
           <button type="button" data-hold="left" aria-label="Move left">←</button>
           <button type="button" data-hold="right" aria-label="Move right">→</button>
         </div>
-        <button class="touch-jump" type="button" data-hold="jump" aria-label="Jump">JUMP <span aria-hidden="true">↑</span></button>
+        <div class="touch-actions">
+          <button class="touch-shoot" type="button" data-hold="shoot" aria-label="Shoot">FIRE <span aria-hidden="true">•</span></button>
+          <button class="touch-jump" type="button" data-hold="jump" aria-label="Jump">JUMP <span aria-hidden="true">↑</span></button>
+        </div>
       </div>
     </section>
 

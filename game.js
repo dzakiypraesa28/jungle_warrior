@@ -13,6 +13,8 @@
   const jumpForce = 585;
   const PLAYER_H = 124;
   const LEVEL_GOALS = [5, 8, 10, 12, 14, 16, 18, 20, 22];
+  const ENEMY_GOALS = [3, 5, 7, 8, 10, 12, 15, 18, 1];
+  const COIN_GOALS = [5, 10, 15, 20, 25, 30, 35, 40, 50];
   const LEVEL_NAMES = [
     "THE GREEN VEIL", "RIVERBEND", "SUNFALL GROVE", "THE OLD CANOPY",
     "MISTWOOD PASS", "TANGLE DEEP", "BAMBOO WILDS", "THE LOST BASIN", "EMERALD FRONTIER"
@@ -40,7 +42,7 @@
   };
   const hud = document.getElementById("hud");
   const touchControls = document.getElementById("touchControls");
-  const keyState = { left: false, right: false };
+  const keyState = { left: false, right: false, shoot: false };
   let state = "menu";
   let lastTime = 0;
   let elapsed = 0;
@@ -57,6 +59,19 @@
   let hitCount = 0;
   let obstacles = [];
   let particles = [];
+  let bullets = [];
+  let enemies = [];
+  let coins = [];
+  let bossProjectiles = [];
+  let boss = null;
+  let enemiesDefeated = 0;
+  let totalEnemiesDefeated = 0;
+  let coinsCollected = 0;
+  let totalCoinsCollected = 0;
+  let coinStreak = 0;
+  let enemySpawnTimer = 1.8;
+  let coinSpawnTimer = 1.1;
+  let fireTimer = 0;
   let screenShake = 0;
   let highScore = readHighScore();
   const player = { x: 326, y: 0, velocityY: 0, grounded: true, invulnerable: 0, animTime: 0, bob: 0 };
@@ -344,6 +359,11 @@
     if (state === "playing" || state === "paused" || state === "level" || state === "over" || state === "victory") {
       drawTrailDetails();
       obstacles.forEach(drawObstacle);
+      coins.forEach(drawCoin);
+      enemies.forEach(drawEnemy);
+      bossProjectiles.forEach(drawBossProjectile);
+      if (boss && !boss.dead) drawBoss(boss);
+      bullets.forEach(drawBullet);
       drawPlayer();
       drawParticles();
     }
@@ -444,6 +464,106 @@
     ctx.restore();
   }
 
+  function drawBullet(bullet) {
+    ctx.save();
+    ctx.fillStyle = "#f5dda0";
+    ctx.fillRect(bullet.x - 8, bullet.y - 2, bullet.width, bullet.height);
+    ctx.fillStyle = "#df6d3f";
+    ctx.fillRect(bullet.x - 11, bullet.y - 1, 4, 3);
+    ctx.restore();
+  }
+
+  function drawCoin(coin) {
+    if (coin.collected) return;
+    ctx.save();
+    ctx.translate(coin.x, coin.y);
+    const width = 11 * Math.max(.18, Math.abs(Math.cos(coin.spin)));
+    ctx.fillStyle = "#b67a2d";
+    ctx.beginPath(); ctx.ellipse(0, 0, width + 2, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f2ce65";
+    ctx.beginPath(); ctx.ellipse(-1, -1, width, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff2a8"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(-1, -1, width * .55, 7, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#fffbd1";
+    ctx.fillRect(-width * .35 - 2, -7, 2, 5);
+    ctx.restore();
+  }
+
+  function drawEnemy(enemy) {
+    if (enemy.dead) return;
+    ctx.save();
+    ctx.translate(enemy.x, enemy.y + Math.sin(enemy.age * 8) * 2);
+    if (enemy.hitFlash > 0) ctx.globalAlpha = .55 + .45 * Math.sin(enemy.hitFlash * 40);
+    if (enemy.type === "soldier") {
+      ctx.fillStyle = "#5a3a28"; ctx.fillRect(-15, -58, 30, 58);
+      ctx.fillStyle = "#8c9b65"; ctx.fillRect(-18, -52, 36, 26);
+      ctx.fillStyle = "#d3a27a"; ctx.beginPath(); ctx.arc(0, -70, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#34271e"; ctx.fillRect(-14, -83, 28, 8);
+      ctx.fillStyle = "#343a31"; ctx.fillRect(8, -48, 31, 5);
+    } else if (enemy.type === "robot") {
+      ctx.fillStyle = "#71817a"; ctx.fillRect(-24, -66, 48, 66);
+      ctx.fillStyle = "#aeb3a1"; ctx.fillRect(-19, -82, 38, 28);
+      ctx.fillStyle = "#d45c38"; ctx.fillRect(-12, -72, 24, 6);
+      ctx.fillStyle = "#39443d"; ctx.fillRect(-20, -15, 12, 15); ctx.fillRect(8, -15, 12, 15);
+    } else if (enemy.type === "monster") {
+      ctx.fillStyle = "#4f6f3c"; ctx.beginPath(); ctx.ellipse(0, -38, 31, 38, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d39a57";
+      ctx.beginPath(); ctx.moveTo(-25,-56); ctx.lineTo(-36,-78); ctx.lineTo(-10,-64); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(25,-56); ctx.lineTo(36,-78); ctx.lineTo(10,-64); ctx.fill();
+      ctx.fillStyle = "#e7cf78"; ctx.fillRect(-15,-49,7,5); ctx.fillRect(8,-49,7,5);
+    } else if (enemy.type === "drone") {
+      ctx.fillStyle = "#5c6761"; ctx.beginPath(); ctx.roundRect(-28,-30,56,24,6); ctx.fill();
+      ctx.fillStyle = "#303a35"; ctx.fillRect(-42,-27,14,4); ctx.fillRect(28,-27,14,4);
+      ctx.fillStyle = "#cf4f35"; ctx.beginPath(); ctx.arc(0,-18,6,0,Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = "#4b4f43"; ctx.fillRect(-35,-38,70,38);
+      ctx.fillStyle = "#7e8567"; ctx.fillRect(-24,-50,42,18);
+      ctx.fillStyle = "#9b9c78"; ctx.fillRect(18,-38,25,7);
+      ctx.fillStyle = "#242a24"; ctx.beginPath(); ctx.arc(-20,-2,11,0,Math.PI*2); ctx.arc(21,-2,11,0,Math.PI*2); ctx.fill();
+    }
+    if (enemy.hp < enemy.maxHp) {
+      ctx.fillStyle = "rgba(5,12,8,.8)"; ctx.fillRect(-enemy.width/2, -enemy.height - 12, enemy.width, 5);
+      ctx.fillStyle = "#d8ad58"; ctx.fillRect(-enemy.width/2, -enemy.height - 12, enemy.width * enemy.hp / enemy.maxHp, 5);
+    }
+    ctx.restore();
+  }
+
+  function drawBoss(boss) {
+    ctx.save();
+    ctx.translate(boss.x, boss.y + Math.sin(boss.age * 4) * 3);
+    ctx.scale(boss.scale, boss.scale);
+    ctx.globalAlpha = boss.hitFlash > 0 ? .65 : 1;
+    ctx.fillStyle = "#2d382f"; ctx.fillRect(-58,-82,116,82);
+    ctx.fillStyle = "#69745f"; ctx.fillRect(-68,-62,136,44);
+    ctx.fillStyle = "#a89d72"; ctx.fillRect(-42,-102,84,28);
+    ctx.fillStyle = "#d34f35"; ctx.fillRect(-32,-93,64,7);
+    ctx.fillStyle = "#252b27"; ctx.beginPath(); ctx.arc(-42,-4,22,0,Math.PI*2); ctx.arc(42,-4,22,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#d6a84e"; ctx.fillRect(-8,-108,16,28);
+    ctx.fillStyle = boss.attackTimer < .2 ? "#f2c75e" : "#eacb73";
+    ctx.fillRect(-18, -70, 36, 6);
+    ctx.restore();
+    ctx.save();
+    const barWidth = Math.min(340, W - 24);
+    const barLeft = (W - barWidth) / 2;
+    ctx.fillStyle = "rgba(7,16,10,.88)";
+    ctx.fillRect(barLeft, 74, barWidth, 18);
+    ctx.fillStyle = "#c65d3e";
+    ctx.fillRect(barLeft + 4, 78, (barWidth - 8) * Math.max(0, boss.hp / boss.maxHp), 10);
+    ctx.fillStyle = "#f0dda5"; ctx.font = "700 9px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("EMERALD CORE // BOSS", W/2, 68);
+    ctx.restore();
+  }
+
+  function drawBossProjectile(projectile) {
+    ctx.save();
+    ctx.translate(projectile.x, projectile.y);
+    ctx.fillStyle = "#cf5a3c";
+    ctx.beginPath(); ctx.arc(0,0,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#f2c75e";
+    ctx.beginPath(); ctx.arc(-2,-2,4,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
   function drawParticles() {
     for (const particle of particles) {
       ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
@@ -494,8 +614,17 @@
     document.getElementById("hudLevel").textContent = String(levelIndex + 1).padStart(2, "0");
     document.getElementById("hudLevelName").textContent = LEVEL_NAMES[levelIndex];
     document.getElementById("hudScore").textContent = formatScore(score);
-    document.getElementById("hudProgressText").textContent = `${levelCleared} / ${LEVEL_GOALS[levelIndex]}`;
-    document.getElementById("hudProgressBar").style.width = `${Math.min(100, levelCleared / LEVEL_GOALS[levelIndex] * 100)}%`;
+    document.getElementById("hudCoins").textContent = String(totalCoinsCollected);
+    document.getElementById("hudEnemies").textContent = String(totalEnemiesDefeated);
+    document.getElementById("hudProgressText").textContent =
+      `O${levelCleared}/${LEVEL_GOALS[levelIndex]} · E${levelIndex === 8 ? (boss && boss.dead ? 1 : 0) : enemiesDefeated}/${ENEMY_GOALS[levelIndex]} · C${coinsCollected}/${COIN_GOALS[levelIndex]}`;
+    document.getElementById("hudMissionLabel").textContent = levelIndex === 8 ? "FINAL MISSION" : "LEVEL MISSIONS";
+    const progress = Math.round((
+      Math.min(1, levelCleared / LEVEL_GOALS[levelIndex]) +
+      Math.min(1, (levelIndex === 8 ? (boss && boss.hp <= 0 ? 1 : 0) : enemiesDefeated) / ENEMY_GOALS[levelIndex]) +
+      Math.min(1, coinsCollected / COIN_GOALS[levelIndex])
+    ) / 3 * 100);
+    document.getElementById("hudProgressBar").style.width = `${progress}%`;
     document.getElementById("hudLives").innerHTML = [0, 1, 2].map((i) => `<span class="${i >= lives ? "lost" : ""}" aria-hidden="true">♥</span>`).join("");
   }
 
@@ -537,6 +666,19 @@
     hitCount = 0;
     obstacles = [];
     particles = [];
+    bullets = [];
+    enemies = [];
+    coins = [];
+    bossProjectiles = [];
+    boss = null;
+    enemiesDefeated = 0;
+    totalEnemiesDefeated = 0;
+    coinsCollected = 0;
+    totalCoinsCollected = 0;
+    coinStreak = 0;
+    enemySpawnTimer = 1.8;
+    coinSpawnTimer = 1.1;
+    fireTimer = 0;
     previousObstacleType = "";
     lastSpawnAt = 0;
     backgroundOffset = 0;
@@ -556,6 +698,17 @@
     levelScore = 0;
     hitCount = 0;
     particles = [];
+    bullets = [];
+    enemies = [];
+    coins = [];
+    bossProjectiles = [];
+    boss = null;
+    enemiesDefeated = 0;
+    coinsCollected = 0;
+    coinStreak = 0;
+    enemySpawnTimer = 1.8;
+    coinSpawnTimer = 1.1;
+    fireTimer = 0;
     spawnTimer = 1.45;
     previousObstacleType = "";
     lastSpawnAt = 0;
@@ -603,6 +756,11 @@
     state = "menu";
     obstacles = [];
     particles = [];
+    bullets = [];
+    enemies = [];
+    coins = [];
+    bossProjectiles = [];
+    boss = null;
     setScreen("menu");
     paint();
     AudioManager.activateGesture();
@@ -632,9 +790,121 @@
     lastSpawnAt = elapsed;
   }
 
+  function spawnEnemy() {
+    if (levelIndex === 8) return;
+    if (enemiesDefeated >= ENEMY_GOALS[levelIndex]) return;
+    const active = enemies.filter((enemy) => enemy.hp > 0).length;
+    const maxActive = levelIndex >= 7 ? 4 : levelIndex >= 5 ? 2 : 1;
+    if (active >= maxActive) return;
+    let pool = ["soldier"];
+    if (levelIndex >= 2) pool.push("monster");
+    if (levelIndex >= 4) pool.push("robot");
+    if (levelIndex >= 6) pool.push("drone", "vehicle");
+    const type = pool[Math.floor(Math.random() * pool.length)];
+    const strong = type !== "soldier";
+    const stats = {
+      soldier: { hp: 1, width: 58, height: 84, score: 100 },
+      robot: { hp: 2 + (levelIndex >= 7 ? 1 : 0), width: 52, height: 84, score: 250 },
+      monster: { hp: levelIndex >= 5 ? 3 : 2, width: 72, height: 82, score: 250 },
+      drone: { hp: 2, width: 58, height: 38, score: 250 },
+      vehicle: { hp: 3, width: 86, height: 50, score: 250 }
+    }[type];
+    const speed = (levelIndex >= 5 ? 185 : 155) + levelIndex * 11 + (levelIndex >= 7 ? 28 : 0);
+    const drone = type === "drone";
+    const y = drone ? groundY - 125 - Math.random() * 55 : groundY;
+    enemies.push({
+      type, x: W + stats.width + 20, y, baseY: y,
+      speed, width: stats.width, height: stats.height, hp: stats.hp, maxHp: stats.hp,
+      score: strong ? 250 : 100, dead: false, hitFlash: 0, age: 0
+    });
+  }
+
+  function spawnCoin() {
+    if (coinsCollected >= COIN_GOALS[levelIndex]) return;
+    const x = W + 28 + Math.random() * 110;
+    const y = Math.max(groundY - 145, 95 + Math.random() * Math.max(60, groundY - 170));
+    const remaining = COIN_GOALS[levelIndex] - coinsCollected;
+    const count = Math.min(remaining, Math.random() < .22 ? 3 : 1);
+    for (let i = 0; i < count; i++) {
+      coins.push({ x: x + i * 30, y, radius: 11, spin: Math.random() * Math.PI * 2, collected: false, age: 0 });
+    }
+  }
+
+  function spawnBoss() {
+    if (boss) return;
+    const scale = Math.min(1, W / 340);
+    const width = 150 * scale;
+    const height = 118 * scale;
+    boss = {
+      x: W - width / 2, y: groundY, width, height, scale,
+      hp: 8, maxHp: 8, dead: false, age: 0, attackTimer: 1.2, hitFlash: 0
+    };
+    AudioManager.playSfx("collision");
+  }
+
+  function fireBullet() {
+    if (state !== "playing") return;
+    const muzzleX = player.x + 33;
+    const muzzleY = groundY - player.y - 78;
+    bullets.push({ x: muzzleX, y: muzzleY, vx: 720, life: 2, width: 16, height: 5 });
+    spawnBurst(muzzleX - 2, muzzleY, "#e7c16e", 3);
+    AudioManager.playSfx("click", 40);
+  }
+
+  function enemyDefeated(enemy) {
+    if (enemy.dead) return;
+    enemy.dead = true;
+    enemiesDefeated += 1;
+    totalEnemiesDefeated += 1;
+    score += enemy.score;
+    levelScore += enemy.score;
+    spawnBurst(enemy.x, enemy.y - enemy.height * .5, enemy.type === "soldier" ? "#b85c43" : "#77a15a", 16);
+    AudioManager.playSfx("collision");
+    AudioManager.playSfx("damage");
+    checkMission();
+  }
+
+  function collectCoin(coin) {
+    if (coin.collected) return;
+    coin.collected = true;
+    coinsCollected += 1;
+    totalCoinsCollected += 1;
+    coinStreak += 1;
+    let bonus = 10;
+    if (coinStreak % 5 === 0) bonus += 50;
+    if (totalCoinsCollected % 10 === 0) bonus += 100;
+    score += bonus;
+    levelScore += bonus;
+    spawnBurst(coin.x, coin.y, "#f3cf66", 7);
+    AudioManager.playSfx("collect");
+    checkMission();
+  }
+
+  function checkMission() {
+    if (state !== "playing") return;
+    const enemyDone = levelIndex === 8 ? (boss && boss.dead) : enemiesDefeated >= ENEMY_GOALS[levelIndex];
+    const coinsDone = coinsCollected >= COIN_GOALS[levelIndex];
+    const obstaclesDone = levelCleared >= LEVEL_GOALS[levelIndex];
+    if (enemyDone && coinsDone && obstaclesDone) completeLevel();
+  }
+
   function hitPlayer(obstacle) {
     if (player.invulnerable > 0 || obstacle.hit) return;
     obstacle.hit = true;
+    lives -= 1;
+    hitCount += 1;
+    player.invulnerable = 1.5;
+    screenShake = .22;
+    spawnBurst(player.x, groundY - 49, "#e5aa60", 12);
+    AudioManager.playSfx("collision");
+    AudioManager.playSfx("damage");
+    updateHud();
+    if (lives <= 0) endRun();
+  }
+
+  function hitHostile(source) {
+    if (player.invulnerable > 0 || (source && source.hit)) return;
+    if (source) source.hit = true;
     lives -= 1;
     hitCount += 1;
     player.invulnerable = 1.5;
@@ -655,11 +925,22 @@
     levelScore += 100;
     AudioManager.playSfx("collect");
     updateHud();
-    if (levelCleared >= LEVEL_GOALS[levelIndex]) completeLevel();
+    checkMission();
   }
 
   function completeLevel() {
     if (state !== "playing") return;
+    if (levelIndex === LEVEL_GOALS.length - 1) {
+      state = "victory";
+      score += 500 + (hitCount === 0 ? 300 : 0);
+      updateHighScore();
+      document.getElementById("victoryTitle").textContent = "YOU WIN";
+      document.getElementById("victoryScore").textContent = formatScore(score);
+      setScreen("victory");
+      paint();
+      AudioManager.changeMusic("victory");
+      return;
+    }
     state = "level";
     const noHitBonus = hitCount === 0 ? 300 : 0;
     const bonus = 500 + noHitBonus;
@@ -725,6 +1006,11 @@
     const moveSpeed = 250;
     if (keyState.left) player.x -= moveSpeed * dt;
     if (keyState.right) player.x += moveSpeed * dt;
+    fireTimer -= dt;
+    if (keyState.shoot && fireTimer <= 0) {
+      fireBullet();
+      fireTimer = .30;
+    }
     player.x = Math.max(74, Math.min(W - 74, player.x));
     player.animTime += dt;
     player.invulnerable = Math.max(0, player.invulnerable - dt);
@@ -756,6 +1042,18 @@
       if (elapsed - lastSpawnAt < 1.3) spawnTimer = Math.max(spawnTimer, 1.7);
     }
 
+    enemySpawnTimer -= dt;
+    coinSpawnTimer -= dt;
+    if (enemySpawnTimer <= 0) {
+      if (levelIndex === 8) spawnBoss();
+      else spawnEnemy();
+      enemySpawnTimer = Math.max(.95, 2.25 - levelIndex * .11) + Math.random() * .7;
+    }
+    if (coinSpawnTimer <= 0) {
+      spawnCoin();
+      coinSpawnTimer = 1.15 + Math.random() * 1.05;
+    }
+
     const playerBox = {
       left: player.x - 23, right: player.x + 23,
       top: groundY - player.y - PLAYER_H, bottom: groundY - player.y
@@ -775,6 +1073,126 @@
       }
     }
     obstacles = obstacles.filter((obstacle) => obstacle.x + obstacle.width / 2 >= 0);
+
+    for (const bullet of bullets) {
+      bullet.x += bullet.vx * dt;
+      bullet.life -= dt;
+      for (const enemy of enemies) {
+        if (enemy.dead || bullet.life <= 0) continue;
+        const top = enemy.y - enemy.height;
+        const overlap =
+          bullet.x + bullet.width / 2 > enemy.x - enemy.width / 2 &&
+          bullet.x - bullet.width / 2 < enemy.x + enemy.width / 2 &&
+          bullet.y + bullet.height / 2 > top &&
+          bullet.y - bullet.height / 2 < enemy.y;
+        if (overlap) {
+          bullet.life = 0;
+          enemy.hp -= 1;
+          enemy.hitFlash = .12;
+          spawnBurst(bullet.x, bullet.y, "#d9c477", 5);
+          AudioManager.playSfx("collision");
+          if (enemy.hp <= 0) enemyDefeated(enemy);
+        }
+      }
+      if (boss && !boss.dead && bullet.life > 0) {
+        const overlap =
+          bullet.x + bullet.width / 2 > boss.x - boss.width / 2 &&
+          bullet.x - bullet.width / 2 < boss.x + boss.width / 2 &&
+          bullet.y + bullet.height / 2 > boss.y - boss.height &&
+          bullet.y - bullet.height / 2 < boss.y;
+        if (overlap) {
+          bullet.life = 0;
+          boss.hp -= 1;
+          boss.hitFlash = .12;
+          spawnBurst(bullet.x, bullet.y, "#e1c566", 8);
+          if (boss.hp <= 0 && !boss.dead) {
+            boss.dead = true;
+            enemiesDefeated = 1;
+            totalEnemiesDefeated += 1;
+            score += 500;
+            levelScore += 500;
+            spawnBurst(boss.x, boss.y - 55, "#d49a43", 36);
+            bossProjectiles = [];
+            AudioManager.playSfx("levelup");
+            checkMission();
+          }
+        }
+      }
+    }
+    bullets = bullets.filter((bullet) => bullet.life > 0 && bullet.x < W + 30);
+
+    for (const enemy of enemies) {
+      enemy.age += dt;
+      enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+      enemy.x -= enemy.speed * dt;
+      if (enemy.type === "drone") enemy.y = enemy.baseY + Math.sin(enemy.age * 3.2) * 8;
+      if (!enemy.dead && enemy.hit === undefined) {
+        const enemyTop = enemy.y - enemy.height;
+        const overlapX = playerBox.right > enemy.x - enemy.width / 2 && playerBox.left < enemy.x + enemy.width / 2;
+        const overlapY = playerBox.bottom > enemyTop && playerBox.top < enemy.y;
+        if (overlapX && overlapY) hitHostile(enemy);
+      }
+    }
+    enemies = enemies.filter((enemy) => !enemy.dead && enemy.x + enemy.width / 2 >= -20);
+
+    for (const coin of coins) {
+      coin.age += dt;
+      coin.x -= (188 + levelIndex * 10) * dt;
+      coin.spin += dt * 7;
+      const overlap =
+        playerBox.right > coin.x - 13 &&
+        playerBox.left < coin.x + 13 &&
+        playerBox.bottom > coin.y - 13 &&
+        playerBox.top < coin.y + 13;
+      if (!coin.collected && overlap) collectCoin(coin);
+      if (!coin.collected && coin.x < -20) {
+        coin.collected = true;
+        coinStreak = 0;
+      }
+    }
+    coins = coins.filter((coin) => coin.x > -25 && !coin.collected);
+
+    if (boss && !boss.dead) {
+      boss.age += dt;
+      boss.hitFlash = Math.max(0, boss.hitFlash - dt);
+      boss.x = Math.min(
+        W - boss.width / 2,
+        Math.max(boss.width / 2, W - boss.width / 2 + Math.sin(boss.age * 1.1) * 18)
+      );
+      const bossOverlapX = playerBox.right > boss.x - boss.width / 2 && playerBox.left < boss.x + boss.width / 2;
+      const bossOverlapY = playerBox.bottom > boss.y - boss.height && playerBox.top < boss.y;
+      if (bossOverlapX && bossOverlapY) hitHostile({ hit: false });
+      boss.attackTimer -= dt;
+      if (boss.attackTimer <= 0) {
+        const count = levelIndex === 8 ? 3 : 1;
+        for (let i = 0; i < count; i++) {
+          const targetAngle = Math.atan2(
+            (groundY - player.y - 55) - (boss.y - 65),
+            player.x - boss.x
+          ) + (i - (count - 1) / 2) * .16;
+          bossProjectiles.push({
+            x: boss.x - 55 * boss.scale, y: boss.y - 68 * boss.scale,
+            vx: Math.cos(targetAngle) * 260,
+            vy: Math.sin(targetAngle) * 260,
+            hit: false
+          });
+        }
+        boss.attackTimer = 1.05 + Math.random() * .45;
+      }
+    }
+    for (const projectile of bossProjectiles) {
+      projectile.x += projectile.vx * dt;
+      projectile.y += projectile.vy * dt;
+      const overlap =
+        projectile.x > playerBox.left && projectile.x < playerBox.right &&
+        projectile.y > playerBox.top && projectile.y < playerBox.bottom;
+      if (!projectile.hit && overlap) hitHostile(projectile);
+    }
+    bossProjectiles = bossProjectiles.filter((projectile) =>
+      !projectile.hit && projectile.x > -30 && projectile.x < W + 30 &&
+      projectile.y > -30 && projectile.y < H + 30
+    );
+
     for (const p of particles) {
       p.life -= dt;
       p.x += p.vx * dt;
@@ -819,6 +1237,7 @@
     if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) event.preventDefault();
     if (key === "arrowleft" || key === "a") keyState.left = true;
     if (key === "arrowright" || key === "d") keyState.right = true;
+    if (key === "f") keyState.shoot = true;
     if ((key === "arrowup" || key === "w" || key === " ") && !event.repeat) doJump();
     if ((key === "p" || key === "escape") && !event.repeat) {
       if (state === "playing") pauseGame();
@@ -831,6 +1250,7 @@
     const key = event.key.toLowerCase();
     if (key === "arrowleft" || key === "a") keyState.left = false;
     if (key === "arrowright" || key === "d") keyState.right = false;
+    if (key === "f") keyState.shoot = false;
   }
 
   document.addEventListener("keydown", keyDown);
@@ -841,7 +1261,7 @@
   document.addEventListener("click", (event) => {
     if (event.target.closest("button")) AudioManager.playSfx("click", 80);
   });
-  window.addEventListener("blur", () => { keyState.left = false; keyState.right = false; if (state === "playing") pauseGame(); });
+  window.addEventListener("blur", () => { keyState.left = false; keyState.right = false; keyState.shoot = false; if (state === "playing") pauseGame(); });
   window.addEventListener("resize", resizeCanvas);
   document.addEventListener("visibilitychange", () => { if (document.hidden && state === "playing") pauseGame(); });
 
@@ -901,7 +1321,7 @@
     button.addEventListener("pointercancel", up);
     button.addEventListener("lostpointercapture", up);
   });
-  document.addEventListener("pointerup", () => { keyState.left = false; keyState.right = false; });
+  document.addEventListener("pointerup", () => { keyState.left = false; keyState.right = false; keyState.shoot = false; });
   updateSoundButton();
   setScreen("menu");
   loadImages();

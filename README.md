@@ -16,11 +16,14 @@ Then open `http://localhost:4173`.
 
 - **Jump:** `W`, `↑`, or `Space`
 - **Move along the trail:** `A` / `←` and `D` / `→`
+- **Shoot:** hold `F` for auto-fire
 - **Pause / resume:** `P` or `Esc`
-- **Touch screens:** use the left, right, and jump controls shown during a run
+- **Touch screens:** use the left, right, shoot, and jump controls shown during a run
 - **Audio:** use the compact panel at the upper-right for independent music, sound-effect, and master-volume controls. Controls persist in browser local storage.
 
-Jump over fallen timber, stones, thorn roots, and boulders. Each avoided hazard is worth 100 points. Clear all hazards on a trail to earn a 500-point completion bonus and an additional 300-point clean-trail bonus when you take no hits. You begin each expedition with three lives; a hit grants 1.5 seconds of invulnerability. Best score is saved in this browser's local storage.
+Jump over fallen timber, stones, thorn roots, and boulders, and hold `F` to fire rightward. Soldiers, jungle robots, monsters, drones, and enemy vehicles guard the trails. Defeating ordinary enemies awards 100 points; strong enemies award 250. Collect spinning gold coins for 10 points, plus 50 for every fifth consecutive coin and an additional 100 for every tenth coin collected during the run. Each trail requires its enemy, coin, and obstacle mission targets before it can be passed.
+
+Levels 5–8 introduce stronger enemies, faster movement, drones, and larger groups. Level 9 features an 8-hit Emerald Core boss, animated attacks, and hostile projectiles. The boss awards 500 points once defeated. The final trail requires its boss, 50 coins, and 22 obstacle clears before the YOU WIN screen. You begin each expedition with three lives; obstacle, enemy, boss-body, and hostile-projectile hits grant 1.5 seconds of invulnerability. Firing and collecting coins never damage the warrior. Best score is saved in this browser's local storage.
 
 ## Notes
 
@@ -54,4 +57,4 @@ Each trail uses a measured source-image row at the upper edge of its brown dirt 
 
 ## Package
 
-`jungle-warrior-project.zip` is a ready-to-run archive containing `index.html`, `style.css`, `game.js`, `README.md`, the original supplied backgrounds and character PNGs, the processed transparent character frame copies, and all twelve local WAV audio assets.
+`jungle-warrior-update.zip` contains the updated HTML, CSS, JavaScript, README, and local `assets` folder. Extract the archive and open `index.html`, or run a local static server as described above.
